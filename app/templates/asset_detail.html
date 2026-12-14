@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="ecr-detail-section py-5">
+    <div class="container py-lg-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-xl-8">
+                <div class="ecr-detail-card shadow-sm">
+                    <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                        <div>
+                            <span class="section-label">Asset register</span>
+                            <h1 class="h2 fw-bold mt-2 mb-1 text-break">{{ asset.name }}</h1>
+                            <p class="text-secondary mb-0 text-break">{{ asset.asset_tag }}</p>
+                        </div>
+                        <a href="{{ url_for('inventory') }}" class="btn btn-outline-secondary">Back to Inventory</a>
+                    </header>
+
+                    <section aria-labelledby="asset-record-heading">
+                        <h2 class="h5 fw-bold mb-3" id="asset-record-heading">Asset record</h2>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">Manufacturing cell</dt>
+                            <dd class="col-sm-7">
+                                {% if cell %}
+                                    {{ cell.code }}{% if not cell.active %} (retired){% endif %}
+                                {% else %}
+                                    {{ asset.location or 'Not recorded' }}
+                                {% endif %}
+                            </dd>
+
+                            <dt class="col-sm-5">Asset status</dt>
+                            <dd class="col-sm-7">{{ 'In service' if asset.status == 'active' else asset.status|capitalize }}</dd>
+
+                            <dt class="col-sm-5">OT network record</dt>
+                            <dd class="col-sm-7">
+                                {% if has_network_record %}
+                                    {% if current_user.role in ['user', 'admin', 'super_user'] %}
+                                        <a href="{{ url_for('view_asset_network', asset_id=asset.id) }}">View network details</a>
+                                    {% else %}
+                                        Network details recorded
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-secondary">No network record</span>
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </section>
+
+                    <section class="border rounded p-3 mt-4" aria-labelledby="commissioning-evidence-heading">
+                        <h2 class="h5 fw-bold mb-2" id="commissioning-evidence-heading">Commissioning evidence</h2>
+                        <p class="text-secondary mb-0">No commissioning evidence has been recorded yet.</p>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

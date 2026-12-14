@@ -58,7 +58,10 @@
                     <tbody>
                         {% for asset in assets %}
                             <tr>
-                                <th scope="row">{{ asset.asset_tag }}</th>
+                                <th scope="row">
+                                    <a href="{{ url_for('asset_detail', asset_id=asset.id) }}"
+                                       aria-label="View asset details for {{ asset.name }} ({{ asset.asset_tag }})">{{ asset.asset_tag }}</a>
+                                </th>
                                 <td>{{ asset.name }}</td>
                                 <td>{{ asset.location }}</td>
                                 <td>{{ asset.status|capitalize }}</td>

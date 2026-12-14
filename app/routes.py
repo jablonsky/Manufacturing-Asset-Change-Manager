@@ -420,6 +420,31 @@ def inventory():
         selected_cell_id=selected_cell_id,
     )
 
+@app.route('/inventory/<int:asset_id>')
+@login_required
+def asset_detail(asset_id):
+    asset = db.session.get(Asset, asset_id)
+    if asset is None:
+        flash('Asset not found.', 'warning')
+        return redirect(url_for('inventory'))
+
+    cell = None
+    if asset.cell_id is not None:
+        cell = db.session.get(ManufacturingCell, asset.cell_id)
+
+    network_record_id = db.session.scalar(
+        sa.select(AssetNetwork.id).where(AssetNetwork.asset_id == asset.id)
+    )
+
+    return render_template(
+        'asset_detail.html',
+        title='Asset detail',
+        asset=asset,
+        cell=cell,
+        has_network_record=network_record_id is not None,
+    )
+
+
 @app.route('/inventory/cells', methods=['GET', 'POST'])
 @login_required
 def manage_cells():
