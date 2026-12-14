@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="login-section py-5">
+    <div class="container py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-md-9 col-lg-7 col-xl-6">
+                <div class="login-card shadow-sm">
+                    <div class="mb-4">
+                        <span class="section-label">User account</span>
+                        <h1 class="h2 fw-bold mt-2 mb-2">Create account</h1>
+                        <p class="text-secondary mb-0">Register to create, review and approve controlled engineering changes.</p>
+                    </div>
+
+                    <div class="demo-register-note mb-4">
+                        <strong>Demo mode note:</strong> this online version is a public sandbox. You may create a test account, but please do not use real company, personal, confidential or production information.
+                    </div>
+
+                    <form method="post" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            {{ form.name.label(class='form-label fw-semibold') }}
+                            {{ form.name(class='form-control form-control-lg', placeholder='Full name', autocomplete='name') }}
+                            {% for error in form.name.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.surname.label(class='form-label fw-semibold') }}
+                            {{ form.surname(class='form-control form-control-lg', placeholder='Full name', autocomplete='name') }}
+                            {% for error in form.surname.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.email.label(class='form-label fw-semibold') }}
+                            {{ form.email(class='form-control form-control-lg', placeholder='name@company.com', autocomplete='email') }}
+                            {% for error in form.email.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                {{ form.password.label(class='form-label fw-semibold') }}
+                                {{ form.password(class='form-control form-control-lg', placeholder='Minimum 8 characters', autocomplete='new-password') }}
+                                {% for error in form.password.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.confirm_password.label(class='form-label fw-semibold') }}
+                                {{ form.confirm_password(class='form-control form-control-lg', placeholder='Repeat password', autocomplete='new-password') }}
+                                {% for error in form.confirm_password.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            {{ form.submit(class='btn btn-primary btn-lg w-100') }}
+                        </div>
+                    </form>
+
+                    <div class="login-note mt-4">
+                        Already registered?
+                        <a href="{{ url_for('login') }}" class="fw-semibold">Sign in here</a>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

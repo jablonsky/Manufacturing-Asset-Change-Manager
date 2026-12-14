@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="report-section py-5">
+    <div class="container py-lg-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+            <div>
+                <span class="section-label">Management summary</span>
+                <h1 class="h2 fw-bold mt-2 mb-1">MACM Change Reports</h1>
+                <p class="text-secondary mb-0">
+                    A graphical overview of Engineering Change Request activity and evidence status.
+                </p>
+            </div>
+            {% if current_user.role != 'manager' %}
+                <div>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                        Back to dashboard
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-xl">
+                <div class="summary-tile report-summary-tile">
+                    <span class="summary-label">Total ECRs</span>
+                    <strong>{{ total_ecr_count }}</strong>
+                    <p>All requests recorded in the platform.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl">
+                <div class="summary-tile report-summary-tile">
+                    <span class="summary-label">Open ECRs</span>
+                    <strong>{{ open_ecr_count }}</strong>
+                    <p>Draft and active requests not closed.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl">
+                <div class="summary-tile report-summary-tile">
+                    <span class="summary-label">Closed ECRs</span>
+                    <strong>{{ closed_ecr_count }}</strong>
+                    <p>Completed requests with closed status.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl">
+                <div class="summary-tile report-summary-tile">
+                    <span class="summary-label">Evidence files</span>
+                    <strong>{{ attachment_count }}</strong>
+                    <p>Total uploaded attachments across ECRs.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl">
+                <div class="summary-tile report-summary-tile">
+                    <span class="summary-label">Average time to close</span>
+                    <strong>
+                        {% if average_time_to_close_days is defined and average_time_to_close_days is not none %}
+                            {{ average_time_to_close_days }} days
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                    <p>
+                        {% if closed_duration_count is defined and closed_duration_count %}
+                            Based on {{ closed_duration_count }} closed ECR(s).
+                        {% else %}
+                            Waiting for closed ECR history.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="report-card h-100">
+                    <div class="mb-4">
+                        <span class="section-label">Workflow health</span>
+                        <h2 class="h4 fw-bold mt-2 mb-1">ECRs by status</h2>
+                        <p class="text-secondary mb-0">Shows where requests are currently sitting in the workflow.</p>
+                    </div>
+
+                    <div class="report-chart-list">
+                        {% for item in status_chart %}
+                            <div class="report-bar-row">
+                                <div class="report-bar-label">
+                                    <span>{{ item.label }}</span>
+                                    <strong>{{ item.count }}</strong>
+                                </div>
+                                <div class="report-bar-track">
+                                    <div class="report-bar-fill status-{{ item.key }}" style="width: {{ item.percent }}%;"></div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="report-card h-100">
+                    <div class="mb-4">
+                        <span class="section-label">Risk focus</span>
+                        <h2 class="h4 fw-bold mt-2 mb-1">ECRs by priority</h2>
+                        <p class="text-secondary mb-0">Highlights low, medium, high, and critical change requests.</p>
+                    </div>
+
+                    <div class="report-chart-list">
+                        {% for item in priority_chart %}
+                            <div class="report-bar-row">
+                                <div class="report-bar-label">
+                                    <span>{{ item.label }}</span>
+                                    <strong>{{ item.count }}</strong>
+                                </div>
+                                <div class="report-bar-track">
+                                    <div class="report-bar-fill priority-{{ item.key }}" style="width: {{ item.percent }}%;"></div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-card">
+            <div class="mb-4">
+                <span class="section-label">Latest activity</span>
+                <h2 class="h4 fw-bold mt-2 mb-1">Recent Engineering Change Requests</h2>
+                <p class="text-secondary mb-0">Read-only snapshot of the most recently created ECRs.</p>
+            </div>
+
+            {% if recent_ecrs %}
+                <div class="table-responsive">
+                    <table class="table ecr-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">ECR</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Priority</th>
+                                <th scope="col">Created</th>
+                                <th scope="col">Owner</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ecr in recent_ecrs %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ ecr.title }}</strong>
+                                        <div class="ecr-number">ECR-{{ '%04d'|format(ecr.id) }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="ecr-status-badge status-{{ ecr.status }}">
+                                            {{ status_label(ecr.status) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="priority-badge priority-{{ ecr.priority }}">
+                                            {{ ecr.priority|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ ecr.created_at.strftime('%d %b %Y') }}</td>
+                                    <td>{{ ecr.owner.name }} {{ ecr.owner.surname }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-ecr-state">
+                    <h3 class="h5 fw-bold">No ECR data yet</h3>
+                    <p class="text-secondary mb-0">
+                        Reporting charts will appear after Engineering Change Requests are created.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="ecr-form-section py-5">
+    <div class="container py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="ecr-form-card shadow-sm">
+                    <header class="mb-4">
+                        <span class="section-label">Asset register</span>
+                        <h1 class="h2 fw-bold mt-2 mb-2">Add asset</h1>
+                        <p class="text-secondary mb-0">All four fields are required. Network details are recorded separately when needed.</p>
+                    </header>
+
+                    <form method="post" novalidate>
+                        {{ form.hidden_tag() }}
+                        {% for error in form.csrf_token.errors %}
+                            <div class="alert alert-danger" role="alert">{{ error }}</div>
+                        {% endfor %}
+
+                        <div class="mb-3">
+                            {{ form.asset_tag.label(class='form-label fw-semibold') }}
+                            {{ form.asset_tag(class='form-control' + (' is-invalid' if form.asset_tag.errors else ''), placeholder='Example: EMA100-ASM-01', aria_describedby='asset_tag_errors' if form.asset_tag.errors else false) }}
+                            {% if form.asset_tag.errors %}
+                                <div class="invalid-feedback" id="asset_tag_errors">{{ form.asset_tag.errors|join(' ') }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.name.label(class='form-label fw-semibold') }}
+                            {{ form.name(class='form-control' + (' is-invalid' if form.name.errors else ''), placeholder='Example: Assembly Station', aria_describedby='name_errors' if form.name.errors else false) }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback" id="name_errors">{{ form.name.errors|join(' ') }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.location.label(class='form-label fw-semibold') }}
+                            {{ form.location(class='form-control' + (' is-invalid' if form.location.errors else ''), placeholder='Example: EMA-100 Line', aria_describedby='location_errors' if form.location.errors else false) }}
+                            {% if form.location.errors %}
+                                <div class="invalid-feedback" id="location_errors">{{ form.location.errors|join(' ') }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.status.label(class='form-label fw-semibold') }}
+                            {{ form.status(class='form-select' + (' is-invalid' if form.status.errors else ''), aria_describedby='status_errors' if form.status.errors else false) }}
+                            {% if form.status.errors %}
+                                <div class="invalid-feedback" id="status_errors">{{ form.status.errors|join(' ') }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            {{ form.submit(class='btn btn-primary px-4') }}
+                            <a href="{{ url_for('inventory') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

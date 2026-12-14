@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="strategy-hero">
+    <div class="container py-5">
+        <div class="row align-items-center gy-5 py-lg-5">
+            <div class="col-lg-7">
+                <span class="section-label">Project workflow strategy</span>
+
+                <h1 class="display-4 fw-bold mt-3 mb-4">
+                    From private lab build to a controlled public ECR platform.
+                </h1>
+
+                <p class="lead hero-copy mb-4">
+                    This page explains how the Engineering Change Request project is being
+                    shaped: first in a protected lab, then into a clean public version for
+                    people who want to understand the method, structure and future direction.
+                </p>
+
+                <div class="d-flex flex-column flex-sm-row gap-3">
+                    <a class="btn btn-primary btn-lg px-4" href="{{ url_for('login') }}">
+                        Sign in to continue
+                    </a>
+                    <a class="btn btn-outline-secondary btn-lg px-4" href="{{ url_for('index') }}">
+                        Back to home
+                    </a>
+                    <a class="btn btn-outline-secondary btn-lg px-4" href="/roadmap">
+                        Project roadmap
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="strategy-panel shadow-sm">
+                    <p class="text-uppercase small fw-semibold text-secondary mb-2">
+                        Build approach
+                    </p>
+                    <h2 class="h4 mb-4">Simple, staged and controlled</h2>
+
+                    <div class="strategy-stack">
+                        <div class="strategy-stack-item">
+                            <strong>Lab version</strong>
+                            <span>Private learning and testing</span>
+                        </div>
+                        <div class="strategy-stack-item">
+                            <strong>Core workflow</strong>
+                            <span>Request, assess, approve, verify</span>
+                        </div>
+                        <div class="strategy-stack-item">
+                            <strong>Public version</strong>
+                            <span>Clear explanation without private data</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="strategy-section py-5">
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col-lg-8">
+                <span class="section-label">Strategy map</span>
+                <h2 class="fw-bold mt-2">How the project is being built</h2>
+                <p class="text-secondary mb-0">
+                    The goal is to keep development safe and practical while preparing a
+                    public-facing version that explains the idea without exposing private
+                    lab content, internal notes or test records.
+                </p>
+            </div>
+        </div>
+
+        <div class="strategy-map">
+            <div class="strategy-block">
+                <span class="workflow-number">01</span>
+                <h3 class="h5">Private lab</h3>
+                <p>
+                    Build the working application in a controlled environment. Test forms,
+                    user roles, evidence upload, review logic and dashboard behaviour.
+                </p>
+            </div>
+
+            <div class="strategy-arrow">→</div>
+
+            <div class="strategy-block">
+                <span class="workflow-number">02</span>
+                <h3 class="h5">Stable workflow</h3>
+                <p>
+                    Keep the change process simple: request the change, assess risk,
+                    capture approval, verify completion and close the record.
+                </p>
+            </div>
+
+            <div class="strategy-arrow">→</div>
+
+            <div class="strategy-block">
+                <span class="workflow-number">03</span>
+                <h3 class="h5">Public explanation</h3>
+                <p>
+                    Create public pages that describe the project strategy, purpose and
+                    build journey without giving access to the private working system.
+                </p>
+            </div>
+
+            <div class="strategy-arrow">→</div>
+
+            <div class="strategy-block">
+                <span class="workflow-number">04</span>
+                <h3 class="h5">Release path</h3>
+                <p>
+                    Prepare a cleaner public version that can show the concept, invite
+                    feedback and support future development decisions.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="workflow-visual-section py-5">
+    <div class="container py-4">
+        <div class="row justify-content-center text-center mb-5">
+            <div class="col-lg-8">
+                <span class="section-label">Platform interface views</span>
+                <h2 class="fw-bold mt-2">Workflow shown through the platform interface</h2>
+                <p class="text-secondary mb-0">
+                    These concept visuals show how controlled requests, review queues and
+                    role-based governance can appear inside the ECR platform while keeping
+                    the public page focused on the method rather than private data.
+                </p>
+            </div>
+        </div>
+
+        <div class="workflow-visual-stack">
+            <figure class="workflow-visual-card">
+                <img
+                    src="{{ url_for('static', filename='img/workflow-dashboard-workspace.png') }}"
+                    alt="Concept dashboard showing ECR summary cards and engineering change request list"
+                >
+                <figcaption>
+                    <strong>Request workspace</strong>
+                    <span>Engineers create and track controlled engineering change requests.</span>
+                </figcaption>
+            </figure>
+
+            <figure class="workflow-visual-card">
+                <img
+                    src="{{ url_for('static', filename='img/workflow-review-queue.png') }}"
+                    alt="Concept review queue showing ECR filters, priorities, statuses and approval actions"
+                >
+                <figcaption>
+                    <strong>Review and approval queue</strong>
+                    <span>Submitted ECRs are reviewed, prioritised and approved with evidence.</span>
+                </figcaption>
+            </figure>
+
+            <figure class="workflow-visual-card">
+                <img
+                    src="{{ url_for('static', filename='img/workflow-access-control.png') }}"
+                    alt="Concept role governance screen showing user roles, access control and audit trail"
+                >
+                <figcaption>
+                    <strong>Role-based governance</strong>
+                    <span>Access levels protect the workflow and separate responsibilities.</span>
+                </figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<section class="architecture-section py-5">
+    <div class="container py-4">
+        <div class="row align-items-center gy-4 mb-5">
+            <div class="col-lg-7">
+                <span class="section-label">Future ECR architecture</span>
+                <h2 class="fw-bold mt-2">Built today so it can support OT collectors tomorrow</h2>
+                <p class="text-secondary mb-0">
+                    The platform is being prepared for a future where a local collector can
+                    safely gather device information from the OT network, keep asset history,
+                    support compliance checks and provide verification evidence back to ECR.
+                    The goal is simple: keep the ECR platform central, controlled and ready
+                    for collector data without making the first release too large.
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <div class="architecture-note">
+                    <strong>Design principle</strong>
+                    <span>
+                        The collector works locally in the OT network and sends information
+                        outward to ECR. The ECR platform does not need to directly scan the
+                        OT network.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="architecture-card">
+            <div class="architecture-flow" aria-label="ECR collector architecture flow">
+                <div class="architecture-node ot-node">
+                    <span class="architecture-icon">OT</span>
+                    <h3 class="h5">OT Devices</h3>
+                    <p>PLCs, HMIs, switches, drives and industrial devices inside the local network.</p>
+                </div>
+
+                <div class="architecture-connector">→</div>
+
+                <div class="architecture-node collector-node">
+                    <span class="architecture-icon">C</span>
+                    <h3 class="h5">Single Local Collector</h3>
+                    <p>Read-only Python service that gathers inventory, status and configuration evidence.</p>
+                </div>
+
+                <div class="architecture-connector">→</div>
+
+                <div class="architecture-node api-node">
+                    <span class="architecture-icon">API</span>
+                    <h3 class="h5">Secure Outbound API</h3>
+                    <p>Collector pushes approved results to the ECR platform using a controlled connection.</p>
+                </div>
+
+                <div class="architecture-connector">→</div>
+
+                <div class="architecture-node ecr-node">
+                    <span class="architecture-icon">ECR</span>
+                    <h3 class="h5">ECR Platform</h3>
+                    <p>Central system for change records, approvals, evidence and audit history.</p>
+                </div>
+            </div>
+
+            <div class="architecture-outcomes">
+                <div>
+                    <strong>Asset register history</strong>
+                    <span>Every discovered device can build a trusted first-seen, last-seen and change history.</span>
+                </div>
+                <div>
+                    <strong>Compliance checks</strong>
+                    <span>Collected data can be compared against company policy and approved standards.</span>
+                </div>
+                <div>
+                    <strong>Verification audit</strong>
+                    <span>Before and after evidence can support maintenance, review and ECR closure.</span>
+                </div>
+                <div>
+                    <strong>Configuration maintenance</strong>
+                    <span>Configuration snapshots can help detect drift and protect approved baselines.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="collector-section py-5">
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col-lg-8">
+                <span class="section-label">Collector working model</span>
+                <h2 class="fw-bold mt-2">How the OT collector becomes the heartbeat of the ECR platform</h2>
+                <p class="text-secondary mb-0">
+                    The collector is planned as a small local service that works inside the
+                    approved OT network area. It gathers read-only evidence, builds asset
+                    history, supports audit checks and helps prove that engineering changes
+                    were completed correctly.
+                </p>
+            </div>
+        </div>
+
+        <div class="collector-levels">
+            <div class="collector-level-card">
+                <span class="workflow-number">L1</span>
+                <h3 class="h5">Inventory Collector</h3>
+                <p>
+                    Builds the asset register by collecting IP address, hostname, MAC address,
+                    vendor, model, firmware, open services, device type and last-seen status.
+                </p>
+            </div>
+
+            <div class="collector-level-card">
+                <span class="workflow-number">L2</span>
+                <h3 class="h5">Audit Collector</h3>
+                <p>
+                    Checks whether a device is known, in the correct zone, using approved
+                    firmware, recently backed up and unchanged since the last scan.
+                </p>
+            </div>
+
+            <div class="collector-level-card">
+                <span class="workflow-number">L3</span>
+                <h3 class="h5">Configuration Collector</h3>
+                <p>
+                    Stores safe configuration evidence such as running config, startup config,
+                    parameter export, PLC/project metadata, switch config and backup hash.
+                </p>
+            </div>
+
+            <div class="collector-level-card">
+                <span class="workflow-number">L4</span>
+                <h3 class="h5">Maintenance Assistant</h3>
+                <p>
+                    Helps prepare backup before change, post-change verification, before/after
+                    comparison, rollback evidence, audit package and ECR closure proof.
+                </p>
+            </div>
+        </div>
+
+        <div class="collector-services mt-4">
+            <div class="collector-services-copy">
+                <span class="section-label">Services supported by collector data</span>
+                <h3 class="h4 fw-bold mt-2">One collector can feed many ECR services</h3>
+                <p>
+                    The collector does not replace the ECR workflow. It strengthens it with
+                    trusted technical evidence. The ECR platform remains the controlled place
+                    for approval, review, risk ownership and audit history.
+                </p>
+            </div>
+
+            <div class="collector-service-grid">
+                <div>Asset Register</div>
+                <div>Compliance Audit</div>
+                <div>Configuration Baseline</div>
+                <div>Verification Evidence</div>
+                <div>Maintenance Planning</div>
+                <div>ECR Closure</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="workflow-section py-5">
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col-lg-8">
+                <span class="section-label">What people should understand</span>
+                <h2 class="fw-bold mt-2">The public page explains the project, not the private system</h2>
+                <p class="text-secondary mb-0">
+                    Visitors can learn the idea and direction while the working ECR
+                    platform remains protected behind sign-in.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">A</span>
+                    <h3 class="h5">Purpose</h3>
+                    <p>Show why engineering changes need structure, evidence and accountable review.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">B</span>
+                    <h3 class="h5">Method</h3>
+                    <p>Explain the controlled path from request to closure in plain language.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">C</span>
+                    <h3 class="h5">Separation</h3>
+                    <p>Keep lab data, test users and internal documents away from the public area.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">D</span>
+                    <h3 class="h5">Future</h3>
+                    <p>Use the public version to explain progress, collect interest and shape next releases.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="landing-cta mt-5">
+            <div>
+                <span class="section-label">Need the deeper project notes?</span>
+                <h2 class="h4 fw-bold mt-2 mb-2">Open the public roadmap and planned feature list.</h2>
+                <p class="text-secondary mb-0">
+                    The roadmap page records the current state, planned phases and future
+                    features so the project can be explained clearly as it grows.
+                </p>
+            </div>
+            <a class="btn btn-primary px-4" href="/roadmap">
+                View project roadmap
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

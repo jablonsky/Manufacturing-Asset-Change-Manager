@@ -1,0 +1,387 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="ecr-detail-section py-5">
+    <div class="container py-lg-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <div class="ecr-detail-card shadow-sm">
+                    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+                        <div>
+                            <span class="section-label">Engineering Change Request</span>
+                            <h1 class="h2 fw-bold mt-2 mb-2">{{ ecr.title }}</h1>
+                            <p class="text-secondary mb-0">
+                                ECR-{{ '%04d'|format(ecr.id) }} · Governance workflow record
+                            </p>
+                        </div>
+                        <div class="text-md-end">
+                            <span class="ecr-status-badge status-{{ ecr.status }}">{{ status_label(ecr.status) }}</span>
+                            <p class="text-secondary small mt-2 mb-0">
+                                Created {{ ecr.created_at.strftime('%d %b %Y, %H:%M') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="status-flow mb-4">
+                        {% set flow = ['draft', 'submitted', 'under_review', 'approved', 'implemented', 'verification_pending', 'closed'] %}
+                        {% for flow_status in flow %}
+                            {% set is_complete = ecr.status != 'rejected' and ecr.status in flow and flow.index(flow_status) < flow.index(ecr.status) %}
+                            <div class="status-flow-step {% if flow_status == ecr.status %}active{% endif %} {% if is_complete %}complete{% endif %}">
+                                <span>STEP {{ loop.index }}</span>
+                                <strong>{{ status_label(flow_status) }}</strong>
+                            </div>
+                        {% endfor %}
+                        {% if ecr.status == 'rejected' %}
+                            <div class="status-flow-step rejected active">
+                                <span>STOP</span>
+                                <strong>Rejected</strong>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="ecr-action-panel mb-4">
+                        {% if ecr.status == 'draft' and ecr.user_id == current_user.id %}
+                            <div>
+                                <h2 class="h6 fw-bold mb-1">Draft actions</h2>
+                                <p class="text-secondary mb-0">
+                                    You can still edit this ECR before submitting it for review.
+                                </p>
+                            </div>
+                            <div class="ecr-action-buttons">
+                                <a href="{{ url_for('edit_ecr', ecr_id=ecr.id) }}" class="btn btn-outline-primary">
+                                    Edit ECR
+                                </a>
+                                <form method="post" action="{{ url_for('submit_ecr', ecr_id=ecr.id) }}">
+                                    <button type="submit" class="btn btn-primary">
+                                        Submit for review
+                                    </button>
+                                </form>
+                            </div>
+                        {% elif available_transitions %}
+                            <div>
+                                <h2 class="h6 fw-bold mb-1">Reviewer actions</h2>
+                                <p class="text-secondary mb-0">
+                                    Move this ECR through the controlled approval lifecycle.
+                                </p>
+                            </div>
+                            <div class="ecr-action-buttons">
+                                {% for new_status, label, button_class in available_transitions %}
+                                    <form method="post" action="{{ url_for('update_ecr_status', ecr_id=ecr.id, new_status=new_status) }}">
+                                        <button type="submit"
+                                                class="btn {{ button_class }}"
+                                                {% if new_status == 'closed' %}
+                                                    onclick="return confirm('Are you sure you want to close this ECR? This action cannot be reversed.')"
+                                                {% endif %}>
+                                            {{ label }}
+                                        </button>
+                                    </form>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div>
+                                <h2 class="h6 fw-bold mb-1">Current workflow stage</h2>
+                                <p class="text-secondary mb-0">
+                                    This ECR is currently marked as <strong>{{ status_label(ecr.status) }}</strong>.
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if current_user.role in ['admin', 'super_user'] and ecr.status != 'closed' %}
+                        <form class="priority-update-panel mb-4" method="post" action="{{ url_for('update_ecr_priority', ecr_id=ecr.id) }}">
+                            <div>
+                                <h2 class="h6 fw-bold mb-1">Review priority</h2>
+                                <p class="text-secondary mb-0">
+                                    Adjust priority if reviewer assessment changes urgency or risk.
+                                </p>
+                            </div>
+                            <div class="priority-update-controls">
+                                <select class="form-select" name="priority" aria-label="Review priority">
+                                    <option value="low" {% if ecr.priority == 'low' %}selected{% endif %}>Low</option>
+                                    <option value="medium" {% if ecr.priority == 'medium' %}selected{% endif %}>Medium</option>
+                                    <option value="high" {% if ecr.priority == 'high' %}selected{% endif %}>High</option>
+                                    <option value="critical" {% if ecr.priority == 'critical' %}selected{% endif %}>Critical</option>
+                                </select>
+                                <button class="btn btn-outline-primary" type="submit">
+                                    Update priority
+                                </button>
+                            </div>
+                        </form>
+
+                        <form class="ownership-transfer-panel mb-4" method="post" action="{{ url_for('transfer_ecr_owner', ecr_id=ecr.id) }}">
+                            <div>
+                                <h2 class="h6 fw-bold mb-1">Transfer ECR ownership</h2>
+                                <p class="text-secondary mb-0">
+                                    Reassign responsibility to one active owner. The original creator keeps view-only access.
+                                </p>
+                            </div>
+                            <div class="ownership-transfer-controls">
+                                <select class="form-select" name="new_owner_id" aria-label="New ECR owner" required>
+                                    <option value="">Select new owner</option>
+                                    {% for user in transfer_owner_candidates %}
+                                        <option value="{{ user.id }}">
+                                            {{ user.name }} {{ user.surname }} — {{ user.role.replace('_', ' ')|title }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-outline-primary" type="submit">
+                                    Transfer owner
+                                </button>
+                            </div>
+                            <div class="ownership-transfer-note">
+                                Current owner: <strong>{{ ecr.owner.name }} {{ ecr.owner.surname }}</strong>.
+                                Previous delegated owners do not keep access after reassignment.
+                            </div>
+                        </form>
+                    {% endif %}
+
+                    <div class="ecr-detail-grid">
+                        <div class="ecr-detail-main">
+                            <h2 class="h5 fw-bold mb-3">Reason for change</h2>
+                            <div class="ecr-reason-box">{{ ecr.reason }}</div>
+                        </div>
+
+                        <aside class="ecr-detail-side">
+                            <h2 class="h6 fw-bold mb-3">Request summary</h2>
+
+                            <div class="detail-row">
+                                <span>ECR number</span>
+                                <strong>ECR-{{ '%04d'|format(ecr.id) }}</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Status</span>
+                                <strong>{{ status_label(ecr.status) }}</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Priority</span>
+                                <strong>
+                                    <span class="ecr-priority-badge priority-{{ ecr.priority }}">
+                                        {{ ecr.priority|capitalize }}
+                                    </span>
+                                </strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Current owner</span>
+                                <strong>{{ ecr.owner.name }} {{ ecr.owner.surname }}</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Original creator</span>
+                                <strong>{{ ecr.created_by.name }} {{ ecr.created_by.surname }}</strong>
+                            </div>
+                            <div class="detail-row border-0 pb-0">
+                                <span>Created</span>
+                                <strong>{{ ecr.created_at.strftime('%d %b %Y') }}</strong>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <section class="ecr-attachments-box mt-4" aria-labelledby="affected-assets-heading">
+                        <h2 class="h5 fw-bold mb-3" id="affected-assets-heading">Affected assets</h2>
+                        {% if affected_assets %}
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <caption class="visually-hidden">Assets linked to this change request</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Asset tag</th>
+                                            <th scope="col">Name</th>
+                                            <th scope="col">Location</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for asset in affected_assets %}
+                                            <tr>
+                                                <th scope="row">{{ asset.asset_tag }}</th>
+                                                <td>{{ asset.name }}</td>
+                                                <td>{{ asset.location }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-secondary mb-0">No assets linked to this change request.</p>
+                        {% endif %}
+                    </section>
+
+                    <div class="ecr-attachments-box mt-4">
+                        <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+                            <div>
+                                <h2 class="h5 fw-bold mb-1">Attachments</h2>
+                                <p class="text-secondary mb-0">
+                                    Files uploaded as evidence for this Engineering Change Request.
+                                    Open file launches the evidence in a new browser tab.
+                                </p>
+                            </div>
+                            <span class="attachment-count">
+                                {{ attachments|default([])|length }} file(s)
+                            </span>
+                        </div>
+
+                        {% if attachments %}
+                            <div class="attachment-list">
+                                {% for attachment in attachments %}
+                                    <div class="attachment-item">
+                                        <div class="attachment-main">
+                                            {% set image_types = ['jpg', 'jpeg', 'png', 'webp'] %}
+                                            {% set document_types = ['doc', 'docx'] %}
+                                            {% set table_types = ['xls', 'xlsx', 'csv'] %}
+                                            <div class="attachment-icon {% if attachment.file_type in image_types %}attachment-icon-image{% elif attachment.file_type == 'pdf' %}attachment-icon-pdf{% elif attachment.file_type in document_types %}attachment-icon-document{% elif attachment.file_type in table_types %}attachment-icon-table{% else %}attachment-icon-generic{% endif %}">
+                                                {% if attachment.file_type in image_types %}
+                                                    🖼️
+                                                {% elif attachment.file_type == 'pdf' %}
+                                                    📄
+                                                {% elif attachment.file_type in document_types %}
+                                                    📝
+                                                {% elif attachment.file_type in table_types %}
+                                                    📊
+                                                {% elif attachment.file_type == 'txt' %}
+                                                    📃
+                                                {% else %}
+                                                    📎
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <strong>{{ attachment.original_filename }}</strong>
+                                                <div class="text-secondary small">
+                                                    {{ attachment.file_type|upper }} file · Uploaded {{ attachment.upload_at.strftime('%d %b %Y, %H:%M') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="attachment-actions">
+                                            <span class="ecr-status-badge">Evidence</span>
+                                            <span class="attachment-stage-badge">
+                                                {{ status_label(attachment.stage_at_upload) }} evidence
+                                            </span>
+                                            <a class="btn btn-sm btn-outline-primary"
+                                               href="{{ url_for('open_ecr_attachment', ecr_id=ecr.id, attachment_id=attachment.id) }}"
+                                               target="_blank"
+                                               rel="noopener">
+                                                Open file
+                                            </a>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-attachment-state">
+                                No attachments uploaded for this ECR yet.
+                            </div>
+                        {% endif %}
+
+                        <form class="add-evidence-panel mt-4" method="post" action="{{ url_for('add_ecr_attachment', ecr_id=ecr.id) }}" enctype="multipart/form-data">
+                            <div>
+                                <h3 class="h6 fw-bold mb-1">Add evidence file</h3>
+                                <p class="text-secondary mb-0">
+                                    Upload implementation reports, screenshots, test results or other supporting evidence for this ECR stage.
+                                </p>
+                            </div>
+                            <div class="add-evidence-controls">
+                                <input class="form-control" type="file" id="evidence_file" name="attachment">
+                                <button class="btn btn-primary" type="submit">
+                                    Upload evidence
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="ecr-governance-grid mt-4">
+                        <section class="ecr-comments-box">
+                            <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+                                <div>
+                                    <h2 class="h5 fw-bold mb-1">Review comments</h2>
+                                    <p class="text-secondary mb-0">
+                                        Capture reviewer questions, responses and decisions in one place.
+                                    </p>
+                                </div>
+                                <span class="attachment-count">{{ comments|length }} comment(s)</span>
+                            </div>
+
+                            {% if comments %}
+                                <div class="comment-list mb-4">
+                                    {% for comment in comments %}
+                                        <div class="comment-item">
+                                            <div class="comment-meta">
+                                                <strong>{{ comment.author.name }} {{ comment.author.surname }}</strong>
+                                                <span>{{ comment.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+                                            </div>
+                                            <p>{{ comment.body }}</p>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="empty-attachment-state mb-4">
+                                    No comments yet. Add the first review note or response.
+                                </div>
+                            {% endif %}
+
+                            <form method="post" action="{{ url_for('add_ecr_comment', ecr_id=ecr.id) }}" novalidate>
+                                {{ comment_form.hidden_tag() }}
+                                <div class="mb-3">
+                                    {{ comment_form.body.label(class='form-label fw-semibold') }}
+                                    {{ comment_form.body(class='form-control', rows='4', placeholder='Example: Need firewall impact assessment before approval...') }}
+                                    {% for error in comment_form.body.errors %}
+                                        <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                                {{ comment_form.submit(class='btn btn-primary') }}
+                            </form>
+                        </section>
+
+                        <section class="ecr-audit-box">
+                            <div class="mb-3">
+                                <h2 class="h5 fw-bold mb-1">Audit trail</h2>
+                                <p class="text-secondary mb-0">
+                                    Automatic record of who did what and when.
+                                </p>
+                            </div>
+
+                            {% if audit_logs %}
+                                <div class="audit-timeline">
+                                    {% for log in audit_logs %}
+                                        <div class="audit-item">
+                                            <div class="audit-dot"></div>
+                                            <div>
+                                                <div class="audit-heading">
+                                                    <strong>{{ log.action.replace('_', ' ')|title }}</strong>
+                                                    <span>{{ log.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+                                                </div>
+                                                <p class="mb-1">{{ log.detail }}</p>
+                                                {% if log.old_status or log.new_status %}
+                                                    <div class="text-secondary small">
+                                                        {{ status_label(log.old_status) if log.old_status else 'No previous status' }}
+                                                        →
+                                                        {{ status_label(log.new_status) if log.new_status else 'No new status' }}
+                                                    </div>
+                                                {% endif %}
+                                                <div class="text-secondary small">
+                                                    By {{ log.actor.name }} {{ log.actor.surname }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="empty-attachment-state">
+                                    No audit events recorded yet.
+                                </div>
+                            {% endif %}
+                        </section>
+                    </div>
+
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                            Back to dashboard
+                        </a>
+                        {% if current_user.role in ['admin', 'super_user'] %}
+                            <a href="{{ url_for('review_queue') }}" class="btn btn-outline-primary">
+                                Back to review queue
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

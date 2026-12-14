@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="ecr-form-section py-5">
+    <div class="container py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="ecr-form-card shadow-sm">
+                    <div class="mb-4">
+                        <span class="section-label">Draft change request</span>
+                        <h1 class="h2 fw-bold mt-2 mb-2">Edit Engineering Change Request</h1>
+                        <p class="text-secondary mb-0">
+                            Update the draft before submitting it for review.
+                        </p>
+                    </div>
+
+                    <div class="login-note mb-4">
+                        Editing: <strong>ECR-{{ '%04d'|format(ecr.id) }}</strong>.
+                        Only draft ECRs can be edited.
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-4">
+                            {{ form.title.label(class='form-label fw-semibold') }}
+                            {{ form.title(
+                                class='form-control form-control-lg',
+                                placeholder='Example: Update pump specification',
+                                autocomplete='off'
+                            ) }}
+                            {% for error in form.title.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.reason.label(class='form-label fw-semibold') }}
+                            {{ form.reason(
+                                class='form-control',
+                                rows='7',
+                                placeholder='Explain why this engineering change is needed...'
+                            ) }}
+                            {% for error in form.reason.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.priority.label(class='form-label fw-semibold') }}
+                            {{ form.priority(class='form-select form-select-lg') }}
+                            <div class="form-text">
+                                Update the priority while the ECR is still in draft.
+                            </div>
+                            {% for error in form.priority.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.attachment.label(class='form-label fw-semibold') }}
+                            {{ form.attachment(class='form-control form-control-lg') }}
+                            <div class="form-text">
+                                Optional: upload another supporting file. Existing attachments are kept.
+                            </div>
+                            {% for error in form.attachment.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="ecr-form-actions">
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                Save changes
+                            </button>
+                            <a href="{{ url_for('ecr_detail', ecr_id=ecr.id) }}" class="btn btn-outline-secondary btn-lg px-4">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

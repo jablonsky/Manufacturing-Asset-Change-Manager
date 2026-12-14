@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container py-5">
+        <div class="row align-items-center gy-5 py-lg-5">
+            <div class="col-lg-7">
+                <span class="section-label">Manufacturing asset and change governance</span>
+
+                <h1 class="display-4 fw-bold mt-3 mb-4">
+                    Know what is installed. Control what changes next.
+                </h1>
+
+                <p class="lead hero-copy mb-4">
+                    Keep manufacturing asset records, commissioning evidence and controlled
+                    engineering changes connected in one traceable workspace.
+                </p>
+
+                <div class="d-flex flex-column flex-sm-row gap-3">
+                    <a class="btn btn-primary btn-lg px-4" href="{{ url_for('login') }}">
+                        Sign in to continue
+                    </a>
+                    <a class="btn btn-outline-secondary btn-lg px-4" href="{{ url_for('workflow') }}">
+                        View workflow
+                    </a>
+                    <a class="btn btn-outline-secondary btn-lg px-4" href="/roadmap">
+                        Project roadmap
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <figure class="hero-visual-card shadow-sm mb-0">
+                    <img
+                        src="{{ url_for('static', filename='img/landing-ot-governance-cyber-audit.png') }}"
+                        class="hero-visual-image"
+                        alt="Illustration of an OT network connected to an engineering governance platform and cybersecurity audit evidence"
+                    >
+                    <figcaption class="hero-visual-caption">
+                        Manufacturing assets • controlled changes • verification evidence
+                    </figcaption>
+                </figure>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="intro-section py-5">
+    <div class="container py-4">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-6">
+                <span class="section-label">What this app does</span>
+                <h2 class="fw-bold mt-2 mb-3">One clear record for equipment and the work that affects it</h2>
+                <p class="text-secondary mb-3">
+                    Manufacturing equipment records become difficult to trust when commissioning
+                    evidence, installed details and change history are spread across emails,
+                    spreadsheets, folders and informal conversations.
+                </p>
+                <p class="text-secondary mb-0">
+                    MACM connects each asset to its evidence, current installed state, completed
+                    changes and future work while keeping proposed changes separate until they
+                    are implemented and verified.
+                </p>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="intro-highlight">
+                    <span class="intro-highlight-label">Main idea</span>
+                    <h3 class="h4 mb-3">The proposal is not the installed record.</h3>
+                    <p class="mb-4">
+                        The application is being designed to help manufacturing teams answer
+                        four simple questions about every controlled asset.
+                    </p>
+
+                    <div class="intro-question-grid">
+                        <span>What is installed?</span>
+                        <span>What is proposed?</span>
+                        <span>What evidence exists?</span>
+                        <span>Was the change verified?</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="control-section py-5">
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col-lg-8">
+                <span class="section-label">Manufacturing-first records</span>
+                <h2 class="fw-bold mt-2">The four parts of a trustworthy asset record</h2>
+                <p class="text-secondary mb-0">
+                    Each part supports the EMA-100 demonstration without turning MACM into a
+                    full maintenance, MES or network-management platform.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="info-card h-100">
+                    <span class="info-icon">01</span>
+                    <h3 class="h5">Assets</h3>
+                    <p>Record the equipment identity, commissioning status and configuration in service today.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="info-card h-100">
+                    <span class="info-icon">02</span>
+                    <h3 class="h5">Evidence</h3>
+                    <p>Keep commissioning records, test results and verification files connected to the equipment.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="info-card h-100">
+                    <span class="info-icon">03</span>
+                    <h3 class="h5">Engineering changes</h3>
+                    <p>Link every proposal to the assets it affects and control approval before implementation.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="info-card h-100">
+                    <span class="info-icon">04</span>
+                    <h3 class="h5">Verification</h3>
+                    <p>Update the installed record only after the implemented change has been checked and accepted.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5 d-flex flex-column flex-sm-row justify-content-center gap-3">
+            <a class="btn btn-primary btn-lg px-4" href="{{ url_for('workflow') }}">
+                Explore the project workflow
+            </a>
+            <a class="btn btn-outline-primary btn-lg px-4" href="/roadmap">
+                Read the project roadmap
+            </a>
+        </div>
+    </div>
+</section>
+
+<section id="workflow" class="workflow-section py-5">
+    <div class="container py-4">
+        <div class="row align-items-end gy-3 mb-4">
+            <div class="col-lg-8">
+                <span class="section-label">Core change workflow</span>
+                <h2 class="fw-bold mt-2">One controlled path from proposal to installed record</h2>
+                <p class="text-secondary mb-0">
+                    MACM keeps the affected assets, evidence and engineering decisions visible
+                    throughout the complete change lifecycle.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a class="workflow-link" href="{{ url_for('workflow') }}">
+                    View detailed workflow strategy →
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">01</span>
+                    <h3 class="h5">Request</h3>
+                    <p>Record the proposal, reason and manufacturing assets that may be affected.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">02</span>
+                    <h3 class="h5">Assess</h3>
+                    <p>Review technical impact, production risk and the evidence required for approval.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">03</span>
+                    <h3 class="h5">Approve</h3>
+                    <p>Capture accountable decisions while leaving the installed asset record unchanged.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">04</span>
+                    <h3 class="h5">Verify</h3>
+                    <p>Confirm the result, record evidence and then update what is installed.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="landing-cta mt-5">
+            <div>
+                <span class="section-label">Want more detail?</span>
+                <h2 class="h4 fw-bold mt-2 mb-2">Follow MACM from asset commissioning to pilot batch.</h2>
+                <p class="text-secondary mb-0">
+                    The first fictional demonstration follows the EMA-100 actuator line through
+                    commissioning, one verified equipment change and its first pilot batch.
+                </p>
+            </div>
+            <a class="btn btn-primary px-4" href="{{ url_for('workflow') }}">
+                Open workflow page
+            </a>
+            <a class="btn btn-outline-primary px-4" href="/roadmap">
+                Read roadmap
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

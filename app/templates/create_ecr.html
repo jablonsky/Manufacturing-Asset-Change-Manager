@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="ecr-form-section py-5">
+    <div class="container py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="ecr-form-card shadow-sm">
+                    <div class="mb-4">
+                        <span class="section-label">New controlled change</span>
+                        <h1 class="h2 fw-bold mt-2 mb-2">Create Engineering Change Request</h1>
+                        <p class="text-secondary mb-0">
+                            Start with a clear title and reason. We will add more ECR fields later,
+                            step by step.
+                        </p>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-4">
+                            {{ form.title.label(class='form-label fw-semibold') }}
+                            {{ form.title(
+                                class='form-control form-control-lg',
+                                placeholder='Example: Update pump specification',
+                                autocomplete='off'
+                            ) }}
+                            {% for error in form.title.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.reason.label(class='form-label fw-semibold') }}
+                            {{ form.reason(
+                                class='form-control',
+                                rows='7',
+                                placeholder='Explain why this engineering change is needed...'
+                            ) }}
+                            {% for error in form.reason.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.priority.label(class='form-label fw-semibold') }}
+                            {{ form.priority(class='form-select form-select-lg') }}
+                            <div class="form-text">
+                                Select how urgently this ECR should be reviewed and implemented.
+                            </div>
+                            {% for error in form.priority.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <fieldset class="mb-4" aria-describedby="affected-assets-help{% if form.affected_assets.errors %} affected-assets-errors{% endif %}">
+                            <legend class="h6 fw-semibold mb-1">{{ form.affected_assets.label.text }}</legend>
+                            <p class="form-text mt-0 mb-2" id="affected-assets-help">
+                                Optional. Select one or more assets, or leave this blank for a general change.
+                            </p>
+
+                            {% if form.affected_assets.choices %}
+                                {% set selected_assets = form.affected_assets.data or [] %}
+                                <div id="affected-assets-checklist">
+                                    <div class="border rounded p-3 vstack gap-2">
+                                        {% for asset_id, asset_label in form.affected_assets.choices %}
+                                            <div class="form-check mb-0">
+                                                <input class="form-check-input" type="checkbox"
+                                                       id="affected-asset-{{ asset_id }}"
+                                                       name="{{ form.affected_assets.name }}" value="{{ asset_id }}"
+                                                       {% if asset_id in selected_assets %}checked{% endif %}>
+                                                <label class="form-check-label" for="affected-asset-{{ asset_id }}">{{ asset_label }}</label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div id="affected-assets-picker" hidden>
+                                    <label class="form-label fw-semibold" for="affected-assets-search">Search Inventory</label>
+                                    <input class="form-control" id="affected-assets-search" type="search"
+                                           placeholder="Asset tag, name, or cell" autocomplete="off"
+                                           aria-describedby="affected-assets-help affected-assets-results-status">
+                                    <p id="affected-assets-results-status" class="form-text mt-2 mb-2" aria-live="polite"></p>
+                                    <ul id="affected-assets-results" class="list-group mb-3" aria-label="Matching assets"></ul>
+
+                                    <p id="affected-assets-selected-count" class="fw-semibold mb-2" aria-live="polite"></p>
+                                    <p id="affected-assets-none-selected" class="text-secondary small mb-0">No assets selected.</p>
+                                    <ul id="affected-assets-selected" class="list-group" aria-label="Selected assets"></ul>
+                                </div>
+                            {% else %}
+                                <p class="text-secondary small mb-0">No assets are available in Inventory yet.</p>
+                            {% endif %}
+
+                            {% if form.affected_assets.errors %}
+                                <div class="text-danger small mt-1" id="affected-assets-errors">
+                                    {{ form.affected_assets.errors|join(' ') }}
+                                </div>
+                            {% endif %}
+                        </fieldset>
+
+                        <div class="mb-4">
+                            {{ form.attachment.label(class='form-label fw-semibold') }}
+                            {{ form.attachment(class='form-control form-control-lg') }}
+                            <div class="form-text">
+                                Optional: attach an image, PDF, Word document, spreadsheet, CSV or text file.
+                            </div>
+                            {% for error in form.attachment.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="ecr-form-actions">
+                            {{ form.submit(class='btn btn-primary btn-lg px-4') }}
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg px-4">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="login-note mt-4">
+                        This first ECR will be saved as a <strong>draft</strong> and linked to your user account.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    (() => {
+        const picker = document.getElementById('affected-assets-picker');
+        if (!picker) return;
+
+        const checklist = document.getElementById('affected-assets-checklist');
+        const search = document.getElementById('affected-assets-search');
+        const results = document.getElementById('affected-assets-results');
+        const resultsStatus = document.getElementById('affected-assets-results-status');
+        const selected = document.getElementById('affected-assets-selected');
+        const selectedCount = document.getElementById('affected-assets-selected-count');
+        const noneSelected = document.getElementById('affected-assets-none-selected');
+
+        // The original checkboxes still submit asset IDs and preserve server-side selections.
+        const assets = Array.from(checklist.querySelectorAll('input[type="checkbox"]'), (checkbox) => ({
+            checkbox,
+            label: checkbox.labels[0].textContent.trim(),
+        }));
+
+        function makeRow(asset, action, checked) {
+            const row = document.createElement('li');
+            row.className = 'list-group-item d-flex justify-content-between align-items-center gap-2';
+
+            const name = document.createElement('span');
+            name.className = 'text-break';
+            name.textContent = asset.label;
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-outline-secondary btn-sm flex-shrink-0';
+            button.textContent = action;
+            button.setAttribute('aria-label', action + ' ' + asset.label);
+            button.addEventListener('click', () => {
+                asset.checkbox.checked = checked;
+                renderPicker();
+                search.focus();
+            });
+
+            row.append(name, button);
+            return row;
+        }
+
+        function renderPicker() {
+            const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            const matching = assets.filter((asset) => {
+                const label = asset.label.toLowerCase();
+                return !asset.checkbox.checked && words.every((word) => label.includes(word));
+            });
+            const visible = matching.slice(0, 6);
+            results.replaceChildren(...visible.map((asset) => makeRow(asset, 'Add', true)));
+
+            if (matching.length === 0) {
+                resultsStatus.textContent = words.length ? 'No unselected assets match your search.' : 'No more assets to add.';
+            } else if (matching.length > visible.length) {
+                resultsStatus.textContent = 'Showing ' + visible.length + ' of ' + matching.length + ' matches. Refine your search to find more.';
+            } else {
+                resultsStatus.textContent = matching.length + (matching.length === 1 ? ' match.' : ' matches.');
+            }
+
+            const chosen = assets.filter((asset) => asset.checkbox.checked);
+            selected.replaceChildren(...chosen.map((asset) => makeRow(asset, 'Remove', false)));
+            selectedCount.textContent = 'Selected assets (' + chosen.length + ')';
+            noneSelected.hidden = chosen.length > 0;
+        }
+
+        search.addEventListener('input', renderPicker);
+        search.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const firstResult = results.querySelector('button');
+                if (firstResult) firstResult.focus();
+            }
+        });
+        window.addEventListener('pageshow', renderPicker);
+        renderPicker();
+        checklist.hidden = true;
+        picker.hidden = false;
+    })();
+</script>
+{% endblock %}

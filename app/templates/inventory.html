@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <span class="section-label">Asset register</span>
+                <h1 class="h2 fw-bold mt-2 mb-1">Inventory</h1>
+                <p class="text-secondary mb-0">View manufacturing equipment, its location, and its current status.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if current_user.may_add_assets %}
+                    <a href="{{ url_for('add_asset') }}" class="btn btn-primary">Add asset</a>
+                {% endif %}
+                {% if current_user.role in ['admin', 'super_user'] %}
+                    <a href="{{ url_for('manage_cells') }}" class="btn btn-outline-primary">Manage cells</a>
+                {% endif %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Back to dashboard</a>
+            </div>
+        </header>
+
+        <form method="get" action="{{ url_for('inventory') }}" class="d-flex flex-wrap align-items-end gap-2 mb-4">
+            <div>
+                <label for="inventory-cell" class="form-label fw-semibold">Location</label>
+                <select id="inventory-cell" name="cell_id" class="form-select">
+                    <option value=""{% if selected_cell_id is none %} selected{% endif %}>All cells</option>
+                    {% for cell in cells %}
+                        <option value="{{ cell.id }}"{% if cell.id == selected_cell_id %} selected{% endif %}>
+                            {{ cell.code }}{% if not cell.active %} (retired){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-outline-primary">Apply filter</button>
+            {% if selected_cell_id is not none %}
+                <a href="{{ url_for('inventory') }}" class="btn btn-link">Clear filter</a>
+            {% endif %}
+        </form>
+
+        {% if assets %}
+            {% set can_edit_planned_assets = current_user.role in ['admin', 'super_user'] %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <caption class="visually-hidden">Manufacturing asset inventory</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Asset tag</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Location</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">OT network record</th>
+                            {% if can_edit_planned_assets %}
+                                <th scope="col">Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for asset in assets %}
+                            <tr>
+                                <th scope="row">{{ asset.asset_tag }}</th>
+                                <td>{{ asset.name }}</td>
+                                <td>{{ asset.location }}</td>
+                                <td>{{ asset.status|capitalize }}</td>
+                                <td>
+                                    {% if asset.id in network_asset_ids %}
+                                        {% if current_user.role in ['user', 'admin', 'super_user'] %}
+                                            <a class="link-primary fw-semibold"
+                                               href="{{ url_for('view_asset_network', asset_id=asset.id) }}"
+                                               aria-label="View network details for {{ asset.name }} ({{ asset.asset_tag }})">View network details</a>
+                                        {% else %}
+                                            <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Network details recorded</span>
+                                        {% endif %}
+                                    {% elif asset.status == 'planned' and current_user.role in ['admin', 'super_user'] %}
+                                        <a class="link-primary fw-semibold"
+                                           href="{{ url_for('add_asset_network', asset_id=asset.id) }}"
+                                           aria-label="Add OT network details for {{ asset.name }} ({{ asset.asset_tag }})">Add OT network details</a>
+                                    {% else %}
+                                        <span class="text-secondary">No network record</span>
+                                    {% endif %}
+                                </td>
+                                {% if can_edit_planned_assets %}
+                                    <td>
+                                        {% if asset.status == 'planned' %}
+                                            <a class="btn btn-outline-primary btn-sm"
+                                               href="{{ url_for('edit_asset', asset_id=asset.id) }}"
+                                               aria-label="Edit {{ asset.name }} ({{ asset.asset_tag }})">Edit</a>
+                                        {% else %}
+                                            <span class="text-secondary">Not editable</span>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="border rounded p-4">
+                {% if selected_cell_id is not none %}
+                    <h2 class="h5 fw-bold">No assets in this cell</h2>
+                    <p class="text-secondary mb-0">Select another location or clear the filter to see all assets.</p>
+                {% else %}
+                    <h2 class="h5 fw-bold">No assets recorded yet</h2>
+                    <p class="text-secondary mb-0">Equipment records will appear here once they are added to MACM.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

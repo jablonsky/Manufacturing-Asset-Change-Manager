@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="login-section py-5">
+    <div class="container py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 col-xl-5">
+                <div class="login-card shadow-sm">
+                    <div class="mb-4">
+                        <span class="section-label">Secure access</span>
+                        <h1 class="h2 fw-bold mt-2 mb-2">Sign in</h1>
+                        <p class="text-secondary mb-0">Access MACM engineering changes, evidence and approval records.</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            {{ form.email.label(class='form-label fw-semibold') }}
+                            {{ form.email(class='form-control form-control-lg', placeholder='name@company.com', autocomplete='email') }}
+                            {% for error in form.email.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.password.label(class='form-label fw-semibold') }}
+                            {{ form.password(class='form-control form-control-lg', placeholder='Enter your password', autocomplete='current-password') }}
+                            {% for error in form.password.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-check mb-4">
+                            {{ form.remember_me(class='form-check-input') }}
+                            {{ form.remember_me.label(class='form-check-label') }}
+                        </div>
+
+                        {{ form.submit(class='btn btn-primary btn-lg w-100') }}
+                    </form>
+
+                    <div class="demo-login-panel mt-4">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <h2 class="h6 fw-bold mb-0">Demo accounts</h2>
+                            <span class="demo-pill">Public sandbox</span>
+                        </div>
+                        <p class="small text-secondary mb-3">Use these accounts for a guided demonstration, or create a temporary test account if you want to try the registration flow. The super user account is private and is not shared publicly.</p>
+
+                        <div class="demo-account-list">
+                            <div class="demo-account">
+                                <span class="demo-role">User</span>
+                                <code>demo.user@example.com</code>
+                                <small>Create drafts and submit ECRs.</small>
+                            </div>
+                            <div class="demo-account">
+                                <span class="demo-role">Manager</span>
+                                <code>demo.manager@example.com</code>
+                                <small>View reports only.</small>
+                            </div>
+                            <div class="demo-account">
+                                <span class="demo-role">Admin</span>
+                                <code>demo.admin@example.com</code>
+                                <small>Review and progress ECRs.</small>
+                            </div>
+                        </div>
+
+                        <div class="demo-password mt-3">
+                            <span>Password for all demo accounts</span>
+                            <code>Demo-Only-ChangeMe-2026</code>
+                        </div>
+                    </div>
+
+                    <div class="login-note mt-4">
+                        No account yet?
+                        <a href="{{ url_for('register') }}" class="fw-semibold">Create one here</a>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

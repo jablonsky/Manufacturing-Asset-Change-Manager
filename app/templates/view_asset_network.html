@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="ecr-form-section py-5">
+    <div class="container py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="ecr-form-card shadow-sm">
+                    <header class="mb-4">
+                        <span class="section-label">Asset register</span>
+                        <h1 class="h2 fw-bold mt-2 mb-2">OT network details</h1>
+                        <p class="mb-2"><strong>{{ asset.name }}</strong> · {{ asset.asset_tag }}</p>
+                        <p class="text-secondary mb-0">Read-only record. These details do not indicate whether the asset is online.</p>
+                    </header>
+
+                    <section class="mb-4" aria-labelledby="network-addressing">
+                        <h2 class="h5 fw-bold mb-3" id="network-addressing">Network addressing</h2>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">Hostname</dt>
+                            <dd class="col-sm-7 text-break">{{ network.hostname }}</dd>
+
+                            <dt class="col-sm-5">IPv4 address / prefix</dt>
+                            <dd class="col-sm-7"><code>{{ network.ip_address }}/{{ network.prefix_length }}</code></dd>
+
+                            <dt class="col-sm-5">VLAN</dt>
+                            <dd class="col-sm-7 text-break">{{ network.vlan or 'Not recorded' }}</dd>
+                        </dl>
+                    </section>
+
+                    <section class="mb-4" aria-labelledby="ot-classification">
+                        <h2 class="h5 fw-bold mb-3" id="ot-classification">OT classification</h2>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">Purdue level</dt>
+                            <dd class="col-sm-7">{{ network.purdue_level }}</dd>
+
+                            <dt class="col-sm-5">Security zone</dt>
+                            <dd class="col-sm-7 text-break">{{ network.zone }}</dd>
+                        </dl>
+                    </section>
+
+                    <section class="mb-4" aria-labelledby="connection-purpose">
+                        <h2 class="h5 fw-bold mb-2" id="connection-purpose">Connection purpose</h2>
+                        <p class="text-break mb-0">{{ network.purpose }}</p>
+                    </section>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if asset.status == 'planned' and current_user.role in ['admin', 'super_user'] %}
+                            <a href="{{ url_for('edit_asset_network', asset_id=asset.id) }}" class="btn btn-primary">
+                                Edit planned network details
+                            </a>
+                        {% endif %}
+                        <a href="{{ url_for('inventory') }}" class="btn btn-outline-secondary">Back to Inventory</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+{% from '_role_labels.html' import role_label %}
+
+{% block content %}
+<section class="dashboard-hero py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-8">
+                <span class="section-label">Authenticated workspace</span>
+                <h1 class="display-5 fw-bold mt-3">
+                    Welcome{% if current_user.is_authenticated %}, {{ current_user.name }}{% endif %}
+                </h1>
+                <p class="lead hero-copy mb-0">
+                    This is the MACM change workspace. From here you can create requests,
+                    follow approvals and keep controlled evidence in one place while asset features are developed.
+                </p>
+                <div class="mt-4 d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('inventory') }}" class="btn btn-outline-primary btn-lg px-4">
+                        Open inventory
+                    </a>
+                    <a href="{{ url_for('create_ecr') }}" class="btn btn-primary btn-lg px-4">
+                        Create new ECR
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="dashboard-profile-card shadow-sm">
+                    <div class="profile-avatar">
+                        {% if current_user.is_authenticated %}
+                            {{ current_user.name[0] }}{{ current_user.surname[0] }}
+                        {% else %}
+                            ECR
+                        {% endif %}
+                    </div>
+
+                    <p class="text-uppercase small fw-semibold text-secondary mb-1">Signed-in account</p>
+
+                    {% if current_user.is_authenticated %}
+                        <h2 class="h5 mb-1">{{ current_user.name }} {{ current_user.surname }}</h2>
+                        <p class="text-secondary mb-3">{{ current_user.email }}</p>
+                    {% else %}
+                        <h2 class="h5 mb-1">User account</h2>
+                        <p class="text-secondary mb-3">Login connection pending</p>
+                    {% endif %}
+
+                    <div class="status-row">
+                        <span>Account status</span>
+                        <strong>Active</strong>
+                    </div>
+                    <div class="status-row border-0 pb-0">
+                        <span>Role</span>
+                        <strong>
+                            {% if current_user.is_authenticated %}
+                                {{ role_label(current_user.role) }}
+                            {% else %}
+                                User
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-summary-section py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="summary-tile">
+                    <span class="summary-label">Open ECRs</span>
+                    <strong>{{ open_ecr_count|default(0) }}</strong>
+                    <p>Draft and active requests not closed.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="summary-tile">
+                    <span class="summary-label">Draft ECRs</span>
+                    <strong>{{ draft_ecr_count|default(0) }}</strong>
+                    <p>Requests started but not submitted for approval.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="summary-tile">
+                    <span class="summary-label">Submitted ECRs</span>
+                    <strong>{{ submitted_ecr_count|default(0) }}</strong>
+                    <p>Requests waiting for review decision.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="summary-tile">
+                    <span class="summary-label">My total ECRs</span>
+                    <strong>{{ total_ecr_count|default(0) }}</strong>
+                    <p>All change requests created by your account.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="my-change-requests" class="my-ecr-section py-5">
+    <div class="container">
+        <div class="my-ecr-card shadow-sm">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+                <div>
+                    <span class="section-label">My changes</span>
+                    <h2 class="h3 fw-bold mt-2 mb-1">My Engineering Change Requests</h2>
+                    <p class="text-secondary mb-0">
+                        These are the ECRs you currently own.
+                    </p>
+                </div>
+                <div>
+                    <a href="{{ url_for('create_ecr') }}" class="btn btn-primary">
+                        Create new ECR
+                    </a>
+                </div>
+            </div>
+
+            <form method="get" action="{{ url_for('dashboard', _anchor='my-change-requests') }}"
+                  class="d-flex flex-wrap align-items-end gap-2 mb-4">
+                <div>
+                    <label for="change-request-asset" class="form-label fw-semibold">Affected asset</label>
+                    <select id="change-request-asset" name="asset_id" class="form-select">
+                        <option value=""{% if selected_asset_id is none %} selected{% endif %}>All assets</option>
+                        {% for asset in asset_choices %}
+                            <option value="{{ asset.id }}"{% if asset.id == selected_asset_id %} selected{% endif %}>
+                                {{ asset.asset_tag }} — {{ asset.name }} ({{ asset.location }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="change-request-cell" class="form-label fw-semibold">Location</label>
+                    <select id="change-request-cell" name="cell_id" class="form-select">
+                        <option value=""{% if selected_cell_id is none %} selected{% endif %}>All cells</option>
+                        {% for cell in cell_choices %}
+                            <option value="{{ cell.id }}"{% if cell.id == selected_cell_id %} selected{% endif %}>
+                                {{ cell.code }}{% if not cell.active %} (retired){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Apply filter</button>
+                {% if selected_asset_id is not none or selected_cell_id is not none %}
+                    <a href="{{ url_for('dashboard', _anchor='my-change-requests') }}" class="btn btn-link">Clear filter</a>
+                {% endif %}
+            </form>
+
+            {% if my_ecrs %}
+                <div class="table-responsive">
+                    <table class="table ecr-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">ECR</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Attachment</th>
+                                <th scope="col">Created</th>
+                                <th scope="col" class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ecr in my_ecrs %}
+                                {% set attachment_count = attachment_counts.get(ecr.id, 0) if attachment_counts is defined else 0 %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('ecr_detail', ecr_id=ecr.id) }}" class="ecr-title-link">
+                                            {{ ecr.title }}
+                                        </a>
+                                        <div class="ecr-number">
+                                            ECR-{{ '%04d'|format(ecr.id) }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="ecr-status-badge">
+                                            {{ status_label(ecr.status) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if attachment_count > 0 %}
+                                            <span class="ecr-attachment-badge has-attachment">
+                                                {{ attachment_count }} file(s)
+                                            </span>
+                                        {% else %}
+                                            <span class="ecr-attachment-badge no-attachment">
+                                                No file
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ ecr.created_at.strftime('%d %b %Y') }}
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{{ url_for('ecr_detail', ecr_id=ecr.id) }}" class="btn btn-outline-primary btn-sm me-1">
+                                            View
+                                        </a>
+                                        {% if ecr.status == 'draft' %}
+                                            <a href="{{ url_for('edit_ecr', ecr_id=ecr.id) }}" class="btn btn-primary btn-sm">
+                                                Edit
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-ecr-state">
+                    {% if selected_asset_id is not none or selected_cell_id is not none %}
+                        <h3 class="h5 fw-bold">No change requests match these filters</h3>
+                        <p class="text-secondary mb-0">Choose another asset or location, or clear the filter to see all your requests.</p>
+                    {% else %}
+                        <h3 class="h5 fw-bold">No ECRs yet</h3>
+                        <p class="text-secondary">
+                            Create your first Engineering Change Request to start tracking controlled change.
+                        </p>
+                        <a href="{{ url_for('create_ecr') }}" class="btn btn-primary">
+                            Create first ECR
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="workflow-section py-5 pt-0">
+    <div class="container">
+        <div class="section-heading mb-4">
+            <span class="section-label">Next actions</span>
+            <h2 class="h3 fw-bold mt-2 mb-1">Your ECR workflow</h2>
+            <p class="text-secondary mb-0">These cards show the platform modules we will build step by step.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">01</span>
+                    <h2 class="h5">Create request</h2>
+                    <p>Create a draft ECR and attach the first evidence file.</p>
+                    <a class="workflow-link" href="{{ url_for('create_ecr') }}">Create new ECR</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">02</span>
+                    <h2 class="h5">My changes</h2>
+                    <p>Track drafts, submitted requests and implementation status.</p>
+                    <a class="workflow-link" href="#">Visible in your ECR list</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="workflow-card h-100">
+                    <span class="workflow-number">03</span>
+                    <h2 class="h5">Approvals</h2>
+                    <p>Review pending decisions and preserve accountable evidence.</p>
+                    {% if current_user.role in ['admin', 'super_user'] %}
+                        <a class="workflow-link" href="{{ url_for('review_queue') }}">Open review queue</a>
+                    {% else %}
+                        <a class="workflow-link" href="#">Reviewer access required</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

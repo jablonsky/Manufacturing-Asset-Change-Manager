@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="ecr-form-section py-5">
+    <div class="container py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="ecr-form-card shadow-sm">
+                    <header class="mb-4">
+                        <span class="section-label">Asset register</span>
+                        <h1 class="h2 fw-bold mt-2 mb-2">Edit asset</h1>
+                        <p class="text-secondary mb-0">Update the name or location of this planned asset.</p>
+                    </header>
+
+                    <dl class="row mb-4">
+                        <dt class="col-sm-4">Asset tag</dt>
+                        <dd class="col-sm-8">{{ asset.asset_tag }}</dd>
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">{{ asset.status|capitalize }}</dd>
+                    </dl>
+
+                    <form method="post" novalidate>
+                        {{ form.hidden_tag() }}
+                        {% for error in form.csrf_token.errors %}
+                            <div class="alert alert-danger" role="alert">{{ error }}</div>
+                        {% endfor %}
+
+                        {% for field in [form.name, form.location] %}
+                            {% set error_id = field.id ~ '_errors' %}
+                            <div class="mb-3">
+                                {{ field.label(class='form-label fw-semibold') }}
+                                {{ field(class='form-control' + (' is-invalid' if field.errors else ''),
+                                         aria_describedby=error_id if field.errors else false) }}
+                                {% if field.errors %}
+                                    <div class="invalid-feedback" id="{{ error_id }}">{{ field.errors|join(' ') }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            {{ form.submit(class='btn btn-primary px-4') }}
+                            <a href="{{ url_for('inventory') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

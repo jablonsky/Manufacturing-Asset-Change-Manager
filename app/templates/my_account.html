@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from '_role_labels.html' import role_label %}
+
+{% block content %}
+<section class="admin-section py-5">
+    <div class="container py-lg-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="admin-card shadow-sm">
+                    <header class="mb-4">
+                        <span class="section-label">Signed-in account</span>
+                        <h1 class="h2 fw-bold mt-2 mb-1">My account</h1>
+                        <p class="text-secondary mb-0">These details are for the account you’re currently using.</p>
+                    </header>
+
+                    <dl class="row mb-4">
+                        <dt class="col-sm-4">Name</dt>
+                        <dd class="col-sm-8 text-break">{{ current_user.name }} {{ current_user.surname }}</dd>
+
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8 text-break">{{ current_user.email }}</dd>
+
+                        <dt class="col-sm-4">Role</dt>
+                        <dd class="col-sm-8">
+                            {{ role_label(current_user.role) }}
+                            {% if current_user.role == 'manager' %}<span class="text-secondary">(reports only)</span>{% endif %}
+                        </dd>
+
+                        <dt class="col-sm-4">Add assets access</dt>
+                        <dd class="col-sm-8">
+                            {% if current_user.may_add_assets %}
+                                <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Allowed</span>
+                            {% else %}
+                                <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">Not allowed</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+
+                    {% if current_user.role == 'manager' %}
+                        <a href="{{ url_for('reports') }}" class="btn btn-outline-secondary">Back to Reports</a>
+                    {% else %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

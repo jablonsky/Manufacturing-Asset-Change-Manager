@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="roadmap-hero documentation-hero">
+    <div class="container py-5">
+        <div class="row align-items-center gy-4 py-lg-5">
+            <div class="col-lg-7">
+                <span class="section-label">MACM project roadmap</span>
+                <h1 class="display-4 fw-bold mt-3 mb-3">Manufacturing Asset &amp; Change Manager</h1>
+                <p class="mb-3"><span class="badge rounded-pill text-bg-warning">In development</span></p>
+                <p class="lead hero-copy mb-4">
+                    Know what is installed, decide which equipment needs a network, and show what
+                    changed and how it was verified.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary btn-lg px-4" href="#mvp">See the EMA-100 demo plan</a>
+                    <a class="btn btn-outline-secondary btn-lg px-4" href="{{ url_for('index') }}">Back to MACM home</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="roadmap-visual-card p-4 p-lg-5">
+                    <span class="section-label">First demo · fictional data only</span>
+                    <h2 class="h3 fw-bold mt-3">EMA-100 actuator line</h2>
+                    <ul class="mb-0 ps-3">
+                        <li>Three stations: assembly, end-of-line test, and packing.</li>
+                        <li>One connected station, for test-result traceability.</li>
+                        <li>One verified change and one simulated pilot batch.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="documentation-section py-5">
+    <div class="container py-4">
+        <div class="documentation-layout">
+            <nav class="documentation-sidebar" aria-label="Roadmap contents">
+                <span class="section-label">Contents</span>
+                <a href="#purpose">Career and portfolio focus</a>
+                <a href="#position">What works today</a>
+                <a href="#workflow-summary">ECR governance</a>
+                <a href="#mvp">EMA-100 demo</a>
+                <a href="#release-roadmap">Next milestones</a>
+                <a href="#portfolio-evidence">Portfolio evidence</a>
+                <a href="#future">Deferred scope</a>
+            </nav>
+
+            <div class="documentation-content">
+                <article id="purpose" class="doc-card">
+                    <span class="section-label">Career strategy</span>
+                    <h2>Industrial networking grounded in manufacturing</h2>
+                    <p>
+                        MACM is one portfolio project connecting industrial networking, OT cybersecurity,
+                        Python engineering tools, and engineering change control. It demonstrates the
+                        decisions behind a usable asset register: what belongs on the network, why it
+                        belongs there, and how a change is checked before the installed record is updated.
+                    </p>
+                    <p class="mb-0">
+                        The application combines two original prototypes in one Flask app and database:
+                        the <a href="https://github.com/jablonsky/Engineering-Change-Request-Platform">Engineering Change Request Platform</a>
+                        supplied the approval and evidence workflow; <a href="https://github.com/jablonsky/OT-Inventory">OT Inventory</a>
+                        supplied the equipment and network record patterns. Both remain separate prototypes.
+                    </p>
+                </article>
+
+                <article id="position" class="doc-card">
+                    <span class="section-label">Built locally</span>
+                    <h2>What works today</h2>
+                    <div class="doc-status-grid">
+                        <div><strong>Asset register</strong><span>Add assets, correct planned asset details, select a manufacturing cell, and filter Inventory by cell.</span></div>
+                        <div><strong>Controlled locations</strong><span>Engineering Approvers and Engineering Governance Leads can create cell codes; asset forms use the existing list.</span></div>
+                        <div><strong>Optional OT network records</strong><span>Record addressing, VLAN, Purdue level, security zone, and connection purpose. The app rejects duplicate IPs and restricts direct corrections to Planned assets.</span></div>
+                        <div><strong>Role-based access</strong><span>Users can see their current role and Add assets access. Engineering Governance Leads can grant that permission to selected Engineers.</span></div>
+                    </div>
+                    <p class="mt-3 mb-0">
+                        Assembly and the end-of-line test station are registered as <strong>Planned</strong>.
+                        Only the test station has a fictional OT network record. Cell-3 is available
+                        for packing, but the packing asset and commissioning evidence are not yet recorded.
+                    </p>
+                </article>
+
+                <article id="workflow-summary" class="doc-card">
+                    <span class="section-label">Inherited from ECR</span>
+                    <h2>Keep the governance workflow</h2>
+                    <p>
+                        MACM retains draft change requests, priority and ownership, reviewer actions,
+                        evidence attachments, comments, and an audit history. The Review queue,
+                        Change reports, and role management remain available to the appropriate roles.
+                    </p>
+                    <p>
+                        The existing lifecycle is <strong>Draft → Submitted → Under Review → Approved →
+                        Implemented → Verification Pending → Closed</strong>. Review can also end in
+                        rejection. Approval authorises the work; it is not proof that the work succeeded.
+                    </p>
+                    <div class="doc-note mb-0">
+                        Still to build: link requests to affected assets and require successful verification
+                        before a completed change updates the installed record.
+                    </div>
+                </article>
+
+                <article id="mvp" class="doc-card">
+                    <span class="section-label">First end-to-end demo</span>
+                    <h2>Commission the fictional EMA-100 actuator line</h2>
+                    <div class="doc-status-grid">
+                        <div><strong>Assembly · Cell-1</strong><span>Record commissioning evidence. No network connection needed for this demo.</span></div>
+                        <div><strong>End-of-line test · Cell-2</strong><span>Record commissioning evidence. Use the fictional network record to explain how test results trace back to the pilot batch.</span></div>
+                        <div><strong>Packing · Cell-3</strong><span>Register the asset and record commissioning evidence. Leave it unconnected.</span></div>
+                        <div><strong>Simulated pilot batch</strong><span>Record the outcome once the three stations are commissioned and the linked equipment change is verified.</span></div>
+                    </div>
+                </article>
+
+                <article id="release-roadmap" class="doc-card">
+                    <span class="section-label">Development milestones</span>
+                    <h2>From a working register to a verified change</h2>
+                    <ol class="doc-list">
+                        <li><strong>Commission the three stations.</strong> Add a detail page that brings together commissioning evidence, the installed record, completed changes, and future requirements or open work.</li>
+                        <li><strong>Link one equipment change to the affected asset.</strong> Record the proposal, expected outcome, and verification evidence without overwriting the installed baseline.</li>
+                        <li><strong>Verify before updating the installed record.</strong> Show that approval alone does not update it, and that a failed or incomplete verification leaves it unchanged. Record the verified result and keep the closed ECR in asset history.</li>
+                        <li><strong>Run the simulated first pilot batch.</strong> Show which stations were ready, how test results were traced, and what the recorded batch outcome was.</li>
+                    </ol>
+                    <p class="mt-3 mb-0"><strong>Release gate:</strong> Keep MACM marked <strong>In development</strong> until this sequence works end to end.</p>
+                </article>
+
+                <article id="portfolio-evidence" class="doc-card">
+                    <span class="section-label">Portfolio case study</span>
+                    <h2>Show the engineering decisions and the evidence</h2>
+                    <ul class="doc-list">
+                        <li><strong>Industrial networking:</strong> a cell layout and network record that explain why only the test station needs connectivity.</li>
+                        <li><strong>OT cybersecurity:</strong> examples of how role boundaries and controlled configuration changes protect the integrity of the asset record.</li>
+                        <li><strong>Python and Flask:</strong> an understandable model, form validation, and positive and negative tests, such as rejecting a duplicate IP or an unauthorised edit.</li>
+                        <li><strong>Engineering governance:</strong> a before-and-after asset record, approval and verification evidence, and the simulated pilot-batch outcome.</li>
+                    </ul>
+                    <p class="mt-3 mb-0">Present these as one MACM case study, with the two original prototypes linked for context. Use fictional records and evidence only.</p>
+                </article>
+
+                <article id="future" class="doc-card">
+                    <span class="section-label">Not in the first demo</span>
+                    <h2>Keep the first release focused</h2>
+                    <p class="mb-0">
+                        Live collectors, device discovery, configuration deployment, network monitoring,
+                        and MES or ERP integrations are deferred. The first demo records decisions and
+                        simulated evidence; it neither configures equipment nor monitors a live network.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

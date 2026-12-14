@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% set editing = edit_mode|default(false) %}
+<section class="ecr-form-section py-5">
+    <div class="container py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="ecr-form-card shadow-sm">
+                    <header class="mb-4">
+                        <span class="section-label">Asset register</span>
+                        <h1 class="h2 fw-bold mt-2 mb-2">{{ 'Edit planned network details' if editing else 'Add OT network details' }}</h1>
+                        <p class="mb-2"><strong>{{ asset.name }}</strong> · {{ asset.asset_tag }}</p>
+                        {% if editing %}
+                            <p class="text-secondary mb-0">Correct the saved network details before commissioning. This updates MACM only; it does not configure the equipment. All fields except VLAN are required.</p>
+                        {% else %}
+                            <p class="text-secondary mb-0">Only record network details for assets that need to be connected. All fields except VLAN are required.</p>
+                        {% endif %}
+                    </header>
+
+                    <form method="post" novalidate>
+                        {{ form.hidden_tag() }}
+                        {% for error in form.csrf_token.errors %}
+                            <div class="alert alert-danger" role="alert">{{ error }}</div>
+                        {% endfor %}
+
+                        <fieldset class="mb-4">
+                            <legend class="h5 fw-bold mb-3">Network addressing</legend>
+                            <div class="row g-3">
+                                {% for field in [form.hostname, form.ip_address, form.prefix_length, form.vlan] %}
+                                    {% set error_id = field.id ~ '_errors' %}
+                                    <div class="col-md-6">
+                                        {{ field.label(class='form-label fw-semibold') }}
+                                        {{ field(class='form-control' + (' is-invalid' if field.errors else ''),
+                                                 aria_describedby=error_id if field.errors else false) }}
+                                        {% if field.errors %}
+                                            <div class="invalid-feedback" id="{{ error_id }}">{{ field.errors|join(' ') }}</div>
+                                        {% endif %}
+                                        {% if field.name == 'vlan' %}
+                                            <div class="form-text">Optional. Leave blank if not assigned.</div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="mb-4">
+                            <legend class="h5 fw-bold mb-3">OT classification</legend>
+                            <div class="row g-3">
+                                {% for field in [form.purdue_level, form.zone] %}
+                                    {% set error_id = field.id ~ '_errors' %}
+                                    <div class="col-md-6">
+                                        {{ field.label(class='form-label fw-semibold') }}
+                                        {{ field(class='form-select' + (' is-invalid' if field.errors else ''),
+                                                 aria_describedby=error_id if field.errors else false) }}
+                                        {% if field.errors %}
+                                            <div class="invalid-feedback" id="{{ error_id }}">{{ field.errors|join(' ') }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+
+                        <div class="mb-4">
+                            {{ form.purpose.label(class='form-label fw-semibold') }}
+                            {{ form.purpose(class='form-control' + (' is-invalid' if form.purpose.errors else ''),
+                                            aria_describedby='purpose_help purpose_errors' if form.purpose.errors else 'purpose_help') }}
+                            {% if form.purpose.errors %}
+                                <div class="invalid-feedback" id="purpose_errors">{{ form.purpose.errors|join(' ') }}</div>
+                            {% endif %}
+                            <div class="form-text" id="purpose_help">Example: Trace end-of-line test results to the pilot batch.</div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if editing %}
+                                {{ form.submit(class='btn btn-primary px-4', value='Save corrections') }}
+                                <a href="{{ url_for('view_asset_network', asset_id=asset.id) }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                            {% else %}
+                                {{ form.submit(class='btn btn-primary px-4') }}
+                                <a href="{{ url_for('inventory') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

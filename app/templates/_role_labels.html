@@ -1,0 +1,11 @@
+{% macro role_label(role) -%}
+    {%- if role == 'admin' -%}
+        Engineering Approver
+    {%- elif role == 'super_user' -%}
+        Engineering Governance Lead
+    {%- elif role == 'user' -%}
+        Engineer
+    {%- else -%}
+        {{ role.replace('_', ' ')|title }}
+    {%- endif -%}
+{%- endmacro %}
