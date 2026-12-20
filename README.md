@@ -11,7 +11,7 @@ MACM brings together industrial networking, OT cybersecurity, Python/Flask devel
 - Create engineering change requests (ECRs), link affected assets from Inventory, and show those links on the request. Filter **My change requests** by affected asset and current cell.
 - Use the inherited ECR review queue, approval and status workflow, evidence attachments, audit history, and reports.
 
-## First demo: fictional EMA-100 actuator line
+## First demo: fictional production line
 
 The goal is to commission assembly, end-of-line test, and packing, with OT network details recorded only for the test station to support result traceability. The demo will follow one equipment change from proposal through approval, implementation, and verification, then record the outcome of a simulated pilot batch.
 
